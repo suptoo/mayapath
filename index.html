@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#120a1c">
-<meta name="description" content="লালকমল নীলকমল — বাংলার রূপকথার ত্রিমাত্রিক অ্যাডভেঞ্চার">
-<title>গুপ্তধন — লালকমল নীলকমল</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪔</text></svg>">
+<meta name="theme-color" content="#080b1f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="মায়াপথ — সোনার কাঠির সন্ধানে। ত্রিমাত্রিক বাংলা রূপকথার অ্যাডভেঞ্চার">
+<title>মায়াপথ — সোনার কাঠির সন্ধানে</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b1029' stroke='%23f0be46' stroke-width='3'/%3E%3Cpath d='M32 10c7 9 9 15 0 23-9-8-7-14 0-23z' fill='%23ffeaa8'/%3E%3Cpath d='M32 16c4 5 5 9 0 14-5-5-4-9 0-14z' fill='%23df3356'/%3E%3Cpath d='M14 36h36l-6 12c-7 5-17 5-24 0z' fill='%23f0be46'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Galada&family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..100,400..800&family=Galada&family=Tiro+Bangla:ital@0;1&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 { "imports": {
@@ -20,46 +24,130 @@
 <body>
 <canvas id="game" aria-label="খেলার পর্দা"></canvas>
 
+<!-- ======================= HUD ======================= -->
 <div id="hud" hidden>
-  <div class="heroes">
-    <div class="hero" id="h-lal"><img alt=""><div><b>লালকমল</b><div class="hp"><i></i></div></div></div>
-    <div class="hero" id="h-nil"><img alt=""><div><b>নীলকমল</b><div class="hp"><i></i></div></div></div>
-    <div class="meter" id="meter"><i></i><span></span></div>
+  <div id="plate" class="hud-card">
+    <div class="medal"><div class="face" id="h-face"></div><span id="h-wand" class="wand-gem" hidden title="সোনার কাঠি"></span></div>
+    <div class="info">
+      <div class="plate-top"><b>রাজপুত্র অরিন্দম</b><em id="h-hp-num"></em></div>
+      <div class="bar hp"><u class="ghost" id="h-hp-ghost"></u><i id="h-hp-fill"></i></div>
+      <div class="bar meter"><i id="h-mp-fill"></i></div>
+    </div>
   </div>
-  <div class="quest"><small id="q-chapter"></small><b id="q-text"></b><span id="q-count"></span></div>
-  <div class="purse"><span>🪙 <b id="p-coins">০</b></span><span>🏺 <b id="p-treasure">০/৩</b></span><button id="b-pause" aria-label="বিরতি">❚❚</button></div>
-  <div id="bossbar" hidden><b></b><div class="hp"><i></i></div></div>
-  <div id="arrow" hidden>➤</div>
-  <div class="keys">WASD হাঁটা · J/ক্লিক আঘাত · Space গড়ানো · K বিশেষ শক্তি · Q ভাই বদল</div>
-</div>
-<div id="numbers"></div>
-<div id="toast"></div>
-<div id="banner"><small></small><h2></h2><p></p></div>
 
+  <div id="stats" class="hud-card">
+    <span class="stat-pill coin" title="মোহর"><i class="ico-coin"></i><b id="p-coins">০</b></span>
+    <span class="stat-pill pot" title="যকের ধন"><i class="ico-pot"></i><b id="p-treasure">০/৩</b></span>
+    <button id="b-pause" aria-label="বিরতি"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+  </div>
+
+  <div id="objective" class="scroll"><small id="q-chapter"></small><div class="quest-line"><b id="q-text"></b><span id="q-count"></span></div></div>
+  <div id="radar-box"><canvas id="radar" width="360" height="360"></canvas></div>
+
+  <div id="skills">
+    <div class="skill-col"><div class="skill" id="sk-attack"><i></i><svg viewBox="0 0 32 32"><path d="M26 4l-1 6-13 13-3-3L22 7zM8 18l6 6M10 22l-6 6"/></svg><kbd>J</kbd></div><span>তলোয়ার</span></div>
+    <div class="skill-col"><div class="skill" id="sk-roll"><i></i><svg viewBox="0 0 32 32"><path d="M25 16a9 9 0 1 1-4-7.5M22 3v6h-6"/></svg><kbd>Space</kbd></div><span>গড়াও</span></div>
+    <div class="skill-col"><div class="skill" id="sk-bolt"><i></i><svg viewBox="0 0 32 32"><path d="M18 3L7 18h8l-2 11 12-16h-8z"/></svg><kbd>Z</kbd></div><span>বিদ্যুৎ</span></div>
+    <div class="skill-col"><div class="skill" id="sk-spin"><i></i><svg viewBox="0 0 32 32"><path d="M16 16a3 3 0 1 1 4 3c-4 2-9 0-9-5s5-9 10-8 9 6 7 12-8 10-15 8"/></svg><kbd>E</kbd></div><span>ঘূর্ণি</span></div>
+  </div>
+
+  <div id="bossbar" hidden>
+    <div class="boss-head">
+      <div class="medal boss-medal" id="b-medal"><div class="face" id="b-face"></div></div>
+      <div class="boss-meta"><small>প্রধান শত্রু</small><b id="b-name"></b></div>
+      <em id="b-hp-num"></em>
+    </div>
+    <div class="bar boss-hp"><u class="ghost" id="b-hp-ghost"></u><i id="b-hp-fill"></i></div>
+  </div>
+
+  <div id="waypoint" hidden><i></i><span></span></div>
+  <div id="combo" hidden><b></b><span>কম্বো আঘাত</span></div>
+</div>
+
+<div id="flash"></div>
+  <div id="numbers"></div>
+<div id="toast"></div>
+<div id="stamp"></div>
+<div id="card"><small></small><h2></h2><p></p><i class="flourish"></i></div>
+<div id="bars"><i></i><i></i></div>
+
+<!-- ======================= touch controls ======================= -->
 <div id="touch" hidden>
   <div id="stick"><i id="knob"></i></div>
   <div id="pad">
-    <button data-act="swap" class="t-swap">ভাই<br>বদল</button>
-    <button data-act="special" class="t-special">শক্তি</button>
-    <button data-act="roll" class="t-roll">গড়াও</button>
-    <button data-act="attack" class="t-attack">আঘাত</button>
+    <button data-act="bolt" class="t-bolt" aria-label="বিদ্যুৎ"><svg viewBox="0 0 32 32"><path d="M18 3L7 18h8l-2 11 12-16h-8z"/></svg><span>বিদ্যুৎ</span><i class="cd"></i></button>
+    <button data-act="special" class="t-special" aria-label="ঘূর্ণি"><svg viewBox="0 0 32 32"><path d="M16 16a3 3 0 1 1 4 3c-4 2-9 0-9-5s5-9 10-8 9 6 7 12-8 10-15 8"/></svg><span>ঘূর্ণি</span><i class="cd"></i></button>
+    <button data-act="roll" class="t-roll" aria-label="গড়াও"><svg viewBox="0 0 32 32"><path d="M25 16a9 9 0 1 1-4-7.5M22 3v6h-6"/></svg><span>গড়াও</span></button>
+    <button data-act="attack" class="t-attack" aria-label="আঘাত"><svg viewBox="0 0 32 32"><path d="M26 4l-1 6-13 13-3-3L22 7zM8 18l6 6M10 22l-6 6"/></svg><span>আঘাত</span></button>
   </div>
 </div>
 
+<!-- ======================= dialogue ======================= -->
 <div id="dialog" hidden>
-  <img id="d-face" alt="">
-  <div class="body">
-    <b id="d-name"></b>
-    <p id="d-text"></p>
-    <div id="d-choices"></div>
-    <div class="foot"><button id="d-skip">সব এড়িয়ে যাও</button><span id="d-next">এগিয়ে যান ▸</span></div>
+  <div class="d-box">
+    <div class="medal big-medal"><div id="d-face" class="face"></div></div>
+    <div class="body">
+      <div class="ribbon"><b id="d-name"></b></div>
+      <p id="d-text"></p>
+      <div id="d-choices"></div>
+    </div>
+  </div>
+  <div class="foot">
+    <button id="d-skip"><svg viewBox="0 0 24 24" class="inline-ico"><path d="M5 5l9 7-9 7zM15 5v14M19 5v14"/></svg>সব এড়িয়ে যাও</button>
+    <span id="d-next">এগিয়ে যাও ▸</span>
   </div>
 </div>
 
-<div id="screen"></div>
+<!-- ======================= storybook ======================= -->
+<div id="story" hidden>
+  <div class="art"></div>
+  <div class="plate"></div>
+  <div class="book">
+    <div class="page-head"><span class="chap"></span><h2></h2></div>
+    <div class="who"><div class="medal"><div class="face"></div></div><b></b></div>
+    <p></p>
+    <div class="page-foot">
+      <button id="s-skip" class="link">গল্প বাদ দিন</button>
+      <div class="dots"></div>
+      <button id="s-next" class="btn gold">পাতা ওল্টাও ▸</button>
+    </div>
+  </div>
+</div>
+
+<main id="screen"></main>
+<div id="loading" hidden>
+  <div class="art"></div>
+  <div class="info"><small></small><h2></h2><p></p><div class="lamp-bar"><i></i></div><em></em></div>
+</div>
+
+<!-- ask phone players to turn sideways -->
+<div id="rotate" hidden>
+  <svg viewBox="0 0 120 120" class="phone"><rect x="38" y="16" width="44" height="80" rx="8" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="60" cy="86" r="3" fill="currentColor"/><path d="M96 70a36 36 0 0 1-30 34M90 98l-24 6 8-22" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
+  <h2>ফোনটা আড়াআড়ি ঘোরাও</h2>
+  <p>পুরো গল্প আর লড়াই দেখতে ফোন ঘুরিয়ে খেলো।</p>
+  <button id="r-ok" class="btn">এভাবেই খেলব</button>
+</div>
+
 <div id="fade"></div>
 
-<script type="module" src="js/main.js"></script>
-<noscript><p style="color:#fff;padding:2em">এই খেলাটি চালাতে JavaScript দরকার।</p></noscript>
+<!-- download everything first; js/boot.js then starts js/main.js -->
+<div id="boot">
+  <h1>মায়াপথ</h1>
+  <p>সোনার কাঠির সন্ধানে</p>
+  <div id="boot-bar" role="progressbar" aria-label="খেলা নামছে" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="boot-fill"></i></div>
+  <em id="boot-text" aria-live="polite">খেলা নামছে…</em>
+  <button id="boot-start" class="btn gold" hidden></button>
+</div>
+<style>
+  #boot { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: var(--bg-void, #080b1f); }
+  #boot h1 { font-family: var(--font-title); font-weight: 400; font-size: clamp(2.4rem, 9vw, 4.5rem); color: var(--gold-hi); }
+  #boot p, #boot em { font-style: normal; color: var(--text-muted); }
+  #boot-bar { width: min(420px, 80vw); height: 12px; border: 1px solid var(--gold); border-radius: 99px; overflow: hidden; }
+  #boot-fill { display: block; width: 0; height: 100%; background: var(--grad-gold); transition: width 200ms; }
+  #boot-start[hidden] { display: none; }
+</style>
+
+<script type="module" src="js/boot.js"></script>
+<noscript><p class="noscript-msg">এই খেলাটি চালাতে JavaScript দরকার।</p></noscript>
 </body>
 </html>

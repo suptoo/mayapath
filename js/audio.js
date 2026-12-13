@@ -29,6 +29,7 @@ export function unlock() {
   nextAt = ctx.currentTime + 0.1;
   timer = setInterval(schedule, 90);
 }
+export const wake = unlock;
 export function setVolumes(v) { Object.assign(vol, v); apply(); }
 function apply() {
   if (!ctx) return;
@@ -36,6 +37,9 @@ function apply() {
   musicBus.gain.value = vol.music * 0.5;
   sfxBus.gain.value = vol.sfx * 0.7;
 }
+export const muted = () => !!vol.muted;
+// music drops while somebody is speaking
+export function duck(on) { if (musicBus) musicBus.gain.setTargetAtTime(vol.music * (on ? 0.16 : 0.5), ctx.currentTime, 0.15); }
 export function setMood(m) { mood = m; }
 export function suspend(on) { if (ctx) on ? ctx.suspend() : ctx.resume(); }
 
@@ -114,6 +118,8 @@ const SFX = {
   blip: (t) => tone(sfxBus, t, { f: 520 + Math.random() * 80, dur: 0.045, gain: 0.07 }),
   select: (t) => tone(sfxBus, t, { f: 660, to: 880, dur: 0.1, type: 'triangle', gain: 0.16 }),
   win: (t) => [392, 494, 587, 784, 587, 784, 988].forEach((f, i) => tone(sfxBus, t + i * 0.13, { f, dur: 0.4, type: 'triangle', gain: 0.22 })),
+  bolt: (t) => { noise(sfxBus, t, { dur: 0.28, freq: 5000, to: 500, gain: 0.55, q: 0.8 }); tone(sfxBus, t, { f: 1500, to: 120, dur: 0.22, type: 'sawtooth', gain: 0.18 }); },
+  splash: (t) => noise(sfxBus, t, { dur: 0.6, freq: 1800, to: 250, gain: 0.45, type: 'lowpass' }),
   conch: (t) => { tone(sfxBus, t, { f: 220, to: 233, dur: 1.5, type: 'sawtooth', gain: 0.14, attack: 0.3, vibrato: 3 }); tone(sfxBus, t, { f: 440, to: 466, dur: 1.5, gain: 0.12, attack: 0.3 }); },   // শঙ্খ
 };
 export function play(name) { if (ctx && ctx.state === 'running') SFX[name]?.(ctx.currentTime); }
