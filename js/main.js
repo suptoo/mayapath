@@ -627,7 +627,7 @@ function titleScreen() {
     <div class="title-wrap">
       <span class="kicker">বাংলার রূপকথা · ত্রিমাত্রিক অভিযান</span>
       <div class="title-brand">
-        <h1 class="logo"><b>মায়াপথ</b><small><span>MAYAPATH</span> — সোনার কাঠির সন্ধানে</small></h1>
+        <h1 class="logo"><b>মায়াপথ</b><small><span>MAYAPOTH</span> — সোনার কাঠির সন্ধানে</small></h1>
       </div>
       <p class="tagline">অমাবস্যার রাতে পরীরা তুলে নিয়ে গেছে রাজকন্যা মায়াবতীকে। হাতে তলোয়ার আর বুকে ভাঙা চুড়ি নিয়ে বেরিয়ে পড়েছে রাজপুত্র অরিন্দম…</p>
       <nav class="menu" aria-label="মূল তালিকা">
